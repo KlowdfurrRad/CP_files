@@ -1,0 +1,95 @@
+//-------------------------------------------------------------------------
+//Below code is for computing prefix and suffix hashes 
+// vector<ll> inv;
+// vector<ll> bin;
+
+// //As I dont want to compute binexp and modinv everytime we use , I precomputed here for 53 
+// //53 is the hash prime number thing 
+// void precompute(ll n){
+//     inv.assign(n+1,0);
+//     bin.assign(n+1,0);
+//     bin[0] = 1;
+//     inv[0] = 1;
+//     ll inv53 = modinv(53);
+//     fr(n)bin[i+1] = (53*bin[i])%mod;
+//     fr(n)inv[i+1] = (inv53*inv[i])%mod;
+// }
+
+// //pre and suf return the prefix and suffix hash of a string
+// ll pre(ll l,ll r,ll prefix[]){
+//     if(l == 0)return prefix[r];
+//     else{
+//         return ((prefix[r]-prefix[l-1]+mod)*inv[l])%mod;
+//     }
+// }
+ 
+// ll suf(ll l,ll r,ll n,ll suffix[]){
+//     if(r == n-1)return suffix[l];
+//     else{
+//         return ((suffix[l]-suffix[r+1]+mod)*inv[n-r-1])%mod;
+//     }
+// }
+
+// //run this to precompute the total prefix and suffix hashes 
+// void compute(ll prefix[],ll suffix[],string str,ll n){
+//     prefix[0] = (str[0]-'a');
+//     suffix[n-1] = (str[n-1]-'a'); 
+//     for(int i = 1;i<n;i++)prefix[i] = (prefix[i-1] + ((ll)(str[i]-'a'))*bin[i])%mod;
+//     for(int i = n-2;i>=0;i--)suffix[i] = (suffix[i+1] + ((ll)(str[i]-'a'))*bin[n-1-i])%mod;
+//     //computed
+// }
+
+// //checks whether string from l to r is a palindrome
+// bool palindrome_check(ll l,ll r,ll n,ll prefix[],ll suffix[]){
+//     return (pre(l,r,prefix) == suf(l,r,n,suffix));
+// }
+//-----------------------------------------------------------------
+
+ignore above , use below
+
+// -------------------------------------------------------------------------
+// Below code is for computing prefix and suffix hashes 
+// vector<ll> inv;
+// vector<ll> bin;
+// ll hashprime =  2969;
+// //As I dont want to compute binexp and modinv everytime we use , I precomputed here for 53 
+// //2969 is the hash prime number thing. I used this because in some cf problem those people added tests killing many small primes.
+void precompute(ll n){
+    inv.assign(n+1,0);
+    bin.assign(n+1,0);
+    bin[0] = 1;
+    inv[0] = 1;
+    ll invhashprime = modinv(hashprime);
+    fr(n)bin[i+1] = (hashprime*bin[i])%mod;
+    fr(n)inv[i+1] = (invhashprime*inv[i])%mod;
+}
+
+//pre and suf return the prefix and suffix hash of a string
+ll pre(ll l,ll r,ll prefix[]){
+    if(l == 0)return prefix[r];
+    else{
+        return ((prefix[r]-prefix[l-1]+mod)*inv[l])%mod;
+    }
+}
+ 
+ll suf(ll l,ll r,ll n,ll suffix[]){
+    if(r == n-1)return suffix[l];
+    else{
+        return ((suffix[l]-suffix[r+1]+mod)*inv[n-r-1])%mod;
+    }
+}
+
+//run this to precompute the total prefix and suffix hashes 
+void compute(ll prefix[],ll suffix[],string& str,ll n){
+    prefix[0] = (str[0]-'a');
+    suffix[n-1] = (str[n-1]-'a'); 
+    for(int i = 1;i<n;i++)prefix[i] = (prefix[i-1] + ((ll)(str[i]-'a'))*bin[i])%mod;
+    for(int i = n-2;i>=0;i--)suffix[i] = (suffix[i+1] + ((ll)(str[i]-'a'))*bin[n-1-i])%mod;
+    //computed
+}
+
+//checks whether string from l to r is a palindrome
+bool palindrome_check(ll l,ll r,ll n,ll prefix[],ll suffix[]){
+    return (pre(l,r,prefix) == suf(l,r,n,suffix));
+}
+//-----------------------------------------------------------------

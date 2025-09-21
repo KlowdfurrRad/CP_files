@@ -1,0 +1,23 @@
+ll get(ll node,ll parent[]){
+    if(parent[node] == node)return node;
+    else{
+        return get(parent[node],parent);  //uncomment for without path compression
+        
+        //parent[node] = get(parent[node],parent);
+        //return parent[node];
+    }
+}
+
+void _union(ll a,ll b,ll parent[],ll size_[]){
+    a = get(a,parent);
+    b = get(b,parent);
+    if(a == b)return;
+    
+    if(size_[a] < size_[b]){
+        swap(a,b);
+    }
+    
+    parent[b] = a;
+    size_[a] = size_[a] + size_[b];
+}
+

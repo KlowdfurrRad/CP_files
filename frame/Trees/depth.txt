@@ -1,0 +1,9 @@
+ll depth[100001] = {0};
+
+void depthassign(ll node,ll parent,set<ll>edges[]){//assigns depth to all nodes equal to node and below it 
+    depth[node]=depth[parent]+1;
+    
+    for(auto x : edges[node])
+    if(x!=parent)
+        depthassign(x,node,depth,edges);
+}

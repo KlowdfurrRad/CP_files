@@ -1,0 +1,20 @@
+//This code traverses a graph 
+//Case 1 : It calculates a certain value 
+//Case 2 : Changes something while on a certain node 
+//When it is returning to previous node , we may need to revert this change . Example : multiset of nodes encountered on path from root to current node.
+
+//Note that if its just a value we are calculating we can simply store it in value[n+1] array , so no need to pass this value as parameter. 
+
+void traverse(ll vertex,ll parent, ... parameters / vector or set references ... etc ){
+
+    //make changes to the value / data structure here for current vertex
+
+    for(auto x : edges[vertex]){
+        if(x!=parent){
+            //call function to traverse to next children
+        }
+    }
+
+    //revert the changes here
+
+}

@@ -1,0 +1,115 @@
+void prefixfunction(string& s,int p[]){
+    int n = s.length();
+    for(int i = 1;i<n;i++){
+        int j = p[i-1];
+        while(s[i] != s[j] && j > 0){
+            j = p[j-1];
+        }
+        if(s[i] == s[j])
+            p[i] = j+1;
+        else p[i] = j;
+    }
+}
+
+void z_function(string str,ll z[]){
+    ll n = str.length();
+        ll l = 0; //index whose z function reaches farthest
+        ll r = 0; //max index till the match
+        z[0] = 1;
+        for(int i = 1;i < n; i++)z[i] = 0;
+        for(int i = 1; i < n; i++) {
+            if(i < r) {
+                z[i] = min(r - i, z[i - l]);
+            }
+            while(i + z[i] < n && str[z[i]] == str[i + z[i]]) {
+                z[i]++;
+            }
+            if(i + z[i] > r) {
+                l = i;
+                r = i + z[i];
+            }
+        }
+}
+
+void automaton(string& s,int p[],vector<vector<int>>& next){ //next needs to be n+1 long
+    int n = s.length();
+    for(int i = 0;i<=n;i++){
+        for(int j = 0;j<26;j++){
+            if(i > 0){
+                if(i < n && 'A' + j == s[i])next[i][j] = i + 1;
+                else next[i][j] = next[p[i-1]][j];
+            }else{
+                if('A' + j == s[i])
+                    next[i][j] = 1; //i+1 th character match checked
+                else next[i][j] = 0;
+            }
+        }
+    }
+}
+
+//---SUFFIX ARRAY---
+void sort_with_eq(vector<vector<int>>& classes, 
+    vector<int>& v, 
+    vector<int>& eq){
+int n = v.size();
+
+for(auto x : v){
+    classes[eq[x]].push_back(x);
+}
+
+v.clear();
+for(auto& subvec : classes){
+    for(auto x : subvec){
+        v.push_back(x);
+    }
+    subvec.clear();
+}
+}
+
+void solve(){
+string str;
+cin >> str;
+int n = str.length() + 1;
+str.push_back('$');
+
+// Intiate equivalence vector and v.
+// Also initial sort of v for 1 - length
+vector<int> eq(n);
+for(int i =0;i<n;i++){
+    if(str[i] == '$')eq[i] = 0;
+    else eq[i] = (str[i] - 'a') + 1;
+}
+vector<int> v;
+for(int i = 0;i<n;i++)v.push_back(i);
+ll segmentlen = 1;
+
+vector<int> neq(n);
+vector<vector<int>> classes(max(30, n));
+sort_with_eq(classes, v, eq);
+
+while(segmentlen < n){
+    // Sort first, then find equivalence classes
+    for(auto& x : v)x = (x - segmentlen + n) % n;
+    sort_with_eq(classes, v, eq);
+    
+    // Now go through and assign equivalence class
+    ll eqclass = 0;
+    for(int i = 0;i < n;i++){
+        if(i == 0){
+            neq[v[i]] = eqclass;
+        }else{
+            ll curi = v[i];
+            ll previ = v[i - 1];
+            if(eq[curi] == eq[previ] && eq[(curi + segmentlen) % n] == eq[(previ +segmentlen) % n]){
+                neq[curi] = eqclass;
+            }else{
+                eqclass++;
+                neq[curi] = eqclass;
+            }
+        }
+    }
+    swap(eq, neq);
+    segmentlen = segmentlen * 2;
+    }
+}
+//------------------

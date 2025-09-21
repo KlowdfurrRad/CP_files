@@ -1,0 +1,74 @@
+//note that we need size , parent arrays
+//We also need rollback vector 
+// these should be created wherever we are doing dsu from 
+
+ll get(ll node,ll parent[]){
+    if(parent[node] == node)return node;
+    else{
+        return get(parent[node],parent);  //uncomment for without path compression
+        
+        //parent[node] = get(parent[node],parent);
+        //return parent[node];
+    }
+}
+
+ll tot = 0;
+ 
+void _union(ll a,ll b,ll parent[],ll size_[],vector<pair<pair<ll,ll>,ll>>& rollback){
+    a = get(a,parent);
+    b = get(b,parent);
+    if(a == b)return;
+    
+    if(size_[a] < size_[b]){
+        swap(a,b);
+    }
+    
+    parent[b] = a;
+    size_[a] = size_[a] + size_[b];
+    
+    tot--;
+    
+    rollback.push_back({{a,b},0});
+}
+
+void _rollback(ll parent[],ll size_[],vector<pair<pair<ll,ll>,ll>>& rollback){  //note that rollback vector contains {{a,b},x} , a,b are the things to rollback on , x represents a bit telling if checkpoint or not. for checkpoint entries we dont have any a,b
+    while(rollback.back().second == 0){
+        auto temp = rollback.back();
+        ll a = temp.first.first;
+        ll b = temp.first.second;
+        rollback.pop_back();
+        parent[b] = b;
+        size_[a] = size_[a] - size_[b];
+        tot++;
+    }
+    rollback.pop_back();
+}
+
+void _persist(vector<pair<pair<ll,ll>,ll>>& rollback){  //creates a checkpoint for the rollback
+    rollback.push_back({{-1,-1},1});
+}
+
+void _reset_dsu(ll n,ll parent[],ll size_[],vector<pair<pair<ll,ll>,ll>>& rollback){
+    fr(n){
+        parent[i+1] = i+1;
+        size_[i+1] = 1;
+        rollback.clear();
+    }
+    tot = n;
+}
+
+const int N = 10000000;
+vector<int> lp(N+1);
+vector<int> pr;
+
+for (int i=2; i <= N; ++i) {
+    if (lp[i] == 0) {
+        lp[i] = i;
+        pr.push_back(i); 
+    }
+    for (int j = 0; i * pr[j] <= N; ++j) {
+        lp[i * pr[j]] = pr[j];
+        if (pr[j] == lp[i]) {
+            break;
+} } }
+

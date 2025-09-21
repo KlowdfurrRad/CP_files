@@ -1,0 +1,17 @@
+ll childassign(ll node,ll parent,ll children[],vector<vector<ll>>& edges){
+    //here we should do postorder
+    for(auto x : edges[node]){
+        if(x!=parent)
+            children[node] = children[node] + childassign(x,node);
+    }
+    //returns 1 + its own chilren
+    return children[node] + 1;
+}
+
+void depthassign(ll node,ll parent,ll depth[],vector<vector<ll>>& edges){//assigns depth to all nodes equal to node and below it 
+    depth[node]=depth[parent]+1;
+    
+    for(auto x : edges[node])
+    if(x!=parent)
+        depthassign(x,node,depth,edges);
+}
